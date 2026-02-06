@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>GesSer360</title>
+
+  <style>
+    :root{
+      --bg: #0b1220;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.68);
+      --border: rgba(255,255,255,0.14);
+      --shadow: 0 18px 60px rgba(0,0,0,0.35);
+      --radius: 14px;
+
+      --primary: #6ee7ff;
+      --primary2:#4bc2ff;
+
+      --okbg: rgba(34,197,94,0.12);
+      --okbd: rgba(34,197,94,0.38);
+      --erbg: rgba(239,68,68,0.12);
+      --erbd: rgba(239,68,68,0.38);
+      --inbg: rgba(99,102,241,0.12);
+      --inbd: rgba(99,102,241,0.38);
+    }
+
+    *{ box-sizing:border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background: radial-gradient(1000px 600px at 10% 10%, rgba(75,194,255,0.18), transparent 60%),
+                  radial-gradient(900px 700px at 90% 15%, rgba(110,231,255,0.14), transparent 55%),
+                  radial-gradient(900px 700px at 50% 120%, rgba(99,102,241,0.16), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    /* ===== Layout base ===== */
+    .container{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 16px 42px;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width: 0;
+    }
+    .brand h1{
+      font-size: 26px;
+      margin:0;
+      letter-spacing: 0.2px;
+    }
+    .brand p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background: rgba(255,255,255,0.35);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.06);
+    }
+    .dot.on{ background: rgba(34,197,94,0.9); box-shadow: 0 0 0 4px rgba(34,197,94,0.14); }
+    .dot.off{ background: rgba(239,68,68,0.9); box-shadow: 0 0 0 4px rgba(239,68,68,0.14); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 920px){
+      .grid{
+        grid-template-columns: 380px 1fr;
+        align-items:start;
+      }
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.045));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .hd h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+    }
+    .card .bd{
+      padding: 14px;
+    }
+
+    .muted{ color: var(--muted); }
+    .small{ font-size: 12px; }
+
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    /* 16px evita zoom em iOS ao focar input */
+    input[type="email"], input[type="text"]{
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10,15,28,0.55);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      font-size: 16px;
+    }
+    input[type="email"]:focus, input[type="text"]:focus{
+      border-color: rgba(110,231,255,0.55);
+      box-shadow: 0 0 0 4px rgba(110,231,255,0.14);
+    }
+    input::placeholder{ color: rgba(255,255,255,0.38); }
+
+    .btn{
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      cursor:pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform .06s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover{ background: rgba(255,255,255,0.09); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{
+      border-color: rgba(110,231,255,0.55);
+      background: linear-gradient(180deg, rgba(110,231,255,0.25), rgba(75,194,255,0.12));
+    }
+    .btn.danger{
+      border-color: rgba(239,68,68,0.45);
+      background: linear-gradient(180deg, rgba(239,68,68,0.22), rgba(239,68,68,0.10));
+    }
+    .btn:disabled{
+      opacity: 0.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .statusBox{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .kv{
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+    }
+    .kv .k{
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kv pre{
+      margin:0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .alert{
+      border-radius: 12px;
+      border: 1px solid var(--inbd);
+      background: var(--inbg);
+      padding: 10px 12px;
+    }
+    .alert.ok{ border-color: var(--okbd); background: var(--okbg); }
+    .alert.err{ border-color: var(--erbd); background: var(--erbg); }
+    .alert pre{
+      margin:0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: rgba(255,255,255,0.92);
+    }
+
+    .sectionTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sectionTitle h3{
+      margin:0;
+      font-size: 14px;
+    }
+
+    .helpLine{
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top: 10px;
+    }
+    .osCard{
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .osTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .badge{
+      display:inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .badge.enviado{
+      background: rgba(251,191,36,0.2);
+      border: 1px solid rgba(251,191,36,0.5);
+      color: rgba(251,191,36,1);
+    }
+    .badge.recebido{
+      background: rgba(34,197,94,0.2);
+      border: 1px solid rgba(34,197,94,0.5);
+      color: rgba(34,197,94,1);
+    }
+    .badge.finalizado{
+      background: rgba(239,68,68,0.2);
+      border: 1px solid rgba(239,68,68,0.5);
+      color: rgba(239,68,68,1);
+    }
+
+    textarea{
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10,15,28,0.55);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 80px;
+    }
+    textarea:focus{
+      border-color: rgba(110,231,255,0.55);
+      box-shadow: 0 0 0 4px rgba(110,231,255,0.14);
+    }
+    textarea::placeholder{ color: rgba(255,255,255,0.38); }
+
+    select{
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10,15,28,0.55);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    select:focus{
+      border-color: rgba(110,231,255,0.55);
+      box-shadow: 0 0 0 4px rgba(110,231,255,0.14);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>GesSer360</h1>
+      <p>Sistema de Gestão de Ordens de Serviço</p>
+    </div>
+    <div class="pill">
+      <span class="dot on"></span>
+      <span id="statusTexto">Online</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ===== COLUNA ESQUERDA: login + ações ===== -->
+    <div>
+      <div class="card">
+        <div class="hd">
+          <h2>Login</h2>
+        </div>
+        <div class="bd">
+          <label for="login_email">E-mail</label>
+          <input
+            type="email"
+            id="login_email"
+            placeholder="admin@demo.com"
+          />
+          <button class="btn primary" id="btnLogin" style="margin-top:10px; width:100%;">
+            Entrar
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;" id="cardAcoes">
+        <div class="hd">
+          <h2>Ações</h2>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <button class="btn" id="btnListarOs">Listar OS</button>
+            <button class="btn danger" id="btnLogout">Sair</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Solicitante: Criar OS ===== -->
+      <div class="card" id="cardCriarOS" style="margin-top:14px; display:none;">
+        <div class="hd">
+          <h2>Criar OS</h2>
+        </div>
+        <div class="bd">
+          <label for="criar_descricao">Descrição *</label>
+          <textarea id="criar_descricao" placeholder="Descreva a solicitação..."></textarea>
+
+          <label for="criar_observacoes" style="margin-top:10px;">Observações</label>
+          <textarea id="criar_observacoes" placeholder="Detalhes adicionais (opcional)"></textarea>
+
+          <label for="criar_anexos" style="margin-top:10px;">Anexos (máx. 3, separados por vírgula)</label>
+          <input type="text" id="criar_anexos" placeholder="http://exemplo.com/arquivo1, http://exemplo.com/arquivo2" />
+
+          <button class="btn primary" id="btnCriarOs" style="margin-top:12px; width:100%;">
+            Criar OS
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Administrador: Validar OS ===== -->
+      <div class="card" id="cardValidarOS" style="margin-top:14px; display:none;">
+        <div class="hd">
+          <h2>Validar OS</h2>
+        </div>
+        <div class="bd">
+          <label for="validar_os_id">OS ID *</label>
+          <select id="validar_os_id">
+            <option value="">Selecione uma OS...</option>
+          </select>
+
+          <label for="validar_executor_id" style="margin-top:10px;">E-mail do Executor *</label>
+          <input type="email" id="validar_executor_id" placeholder="executor@demo.com" />
+
+          <button class="btn primary" id="btnValidarOs" style="margin-top:12px; width:100%;">
+            Validar e Atribuir
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== Executor: Finalizar OS ===== -->
+      <div class="card" id="cardFinalizarOS" style="margin-top:14px; display:none;">
+        <div class="hd">
+          <h2>Finalizar OS</h2>
+        </div>
+        <div class="bd">
+          <label for="finalizar_os_id">OS ID *</label>
+          <select id="finalizar_os_id">
+            <option value="">Selecione uma OS...</option>
+          </select>
+
+          <label for="finalizar_observacoes" style="margin-top:10px;">Observações Finais</label>
+          <textarea id="finalizar_observacoes" placeholder="Detalhes da execução (opcional)"></textarea>
+
+          <label for="finalizar_anexos" style="margin-top:10px;">Anexos (máx. 3, separados por vírgula)</label>
+          <input type="text" id="finalizar_anexos" placeholder="http://exemplo.com/comprovante" />
+
+          <button class="btn primary" id="btnFinalizarOs" style="margin-top:12px; width:100%;">
+            Finalizar OS
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== COLUNA DIREITA: Status + Lista de OS ===== -->
+    <div>
+      <div class="card">
+        <div class="hd">
+          <h2>Status do Sistema</h2>
+        </div>
+        <div class="bd">
+          <div class="statusBox">
+            <div class="kv">
+              <div class="k">Usuário Logado</div>
+              <pre id="statusUsuario">-</pre>
+            </div>
+            <div class="kv">
+              <div class="k">Papel</div>
+              <pre id="statusPapel">-</pre>
+            </div>
+            <div class="kv">
+              <div class="k">Empresa</div>
+              <pre id="statusEmpresa">-</pre>
+            </div>
+          </div>
+          <div id="statusResultado" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="hd">
+          <h2>Ordens de Serviço</h2>
+        </div>
+        <div class="bd">
+          <div id="listaOS"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== CONFIG =====
+  const BASE_URL = "https://gesser360-backend.onrender.com";
+
+  // ===== ELEMENTOS DO DOM =====
+  const campoLoginEmail = document.getElementById("login_email");
+  const btnLogin = document.getElementById("btnLogin");
+  const btnLogout = document.getElementById("btnLogout");
+  const btnListarOs = document.getElementById("btnListarOs");
+
+  const statusUsuario = document.getElementById("statusUsuario");
+  const statusPapel = document.getElementById("statusPapel");
+  const statusEmpresa = document.getElementById("statusEmpresa");
+  const statusResultado = document.getElementById("statusResultado");
+
+  const listaOS = document.getElementById("listaOS");
+
+  const cardCriarOS = document.getElementById("cardCriarOS");
+  const cardValidarOS = document.getElementById("cardValidarOS");
+  const cardFinalizarOS = document.getElementById("cardFinalizarOS");
+
+  const campoCriarDescricao = document.getElementById("criar_descricao");
+  const campoCriarObservacoes = document.getElementById("criar_observacoes");
+  const campoCriarAnexos = document.getElementById("criar_anexos");
+  const btnCriarOs = document.getElementById("btnCriarOs");
+
+  const campoValidarOsId = document.getElementById("validar_os_id");
+  const campoValidarExecutorId = document.getElementById("validar_executor_id");
+  const btnValidarOs = document.getElementById("btnValidarOs");
+
+  const campoFinalizarOsId = document.getElementById("finalizar_os_id");
+  const campoFinalizarObservacoes = document.getElementById("finalizar_observacoes");
+  const campoFinalizarAnexos = document.getElementById("finalizar_anexos");
+  const btnFinalizarOs = document.getElementById("btnFinalizarOs");
+
+  // ===== ESTADO GLOBAL =====
+  let usuarioLogado = null;
+  let papelUsuario = null;
+
+  // ===== HELPERS =====
+  function setResultado(msg, tipo = "info") {
+    const classes = tipo === "ok" ? "alert ok" : tipo === "err" ? "alert err" : "alert";
+    statusResultado.innerHTML = `<div class="${classes}"><pre>${msg}</pre></div>`;
+  }
+
+  function setNaoLogadoUI(msg, tipo = "info") {
+    statusUsuario.textContent = "-";
+    statusPapel.textContent = "-";
+    statusEmpresa.textContent = "-";
+    setResultado(msg, tipo);
+    cardCriarOS.style.display = "none";
+    cardValidarOS.style.display = "none";
+    cardFinalizarOS.style.display = "none";
+    limparListaOS();
+  }
+
+  function atualizarUICompleta() {
+    if (!usuarioLogado || !papelUsuario) {
+      setNaoLogadoUI("Aguardando login...", "info");
+      return;
+    }
+
+    // ✅ CORRIGIDO: Usar usuarioLogado.email em vez do objeto completo
+    statusUsuario.textContent = usuarioLogado.email;
+    statusPapel.textContent = papelUsuario;
+    statusEmpresa.textContent = usuarioLogado.empresa_id || "-";
+
+    cardCriarOS.style.display = papelUsuario === "Solicitante" ? "block" : "none";
+    cardValidarOS.style.display = papelUsuario === "Administrador" ? "block" : "none";
+    cardFinalizarOS.style.display = papelUsuario === "Executor" ? "block" : "none";
+  }
+
+  function limparListaOS() {
+    listaOS.innerHTML = '<p class="muted small">Nenhuma OS carregada.</p>';
+  }
+
+  function renderListaOS(ordens) {
+    if (!ordens || ordens.length === 0) {
+      limparListaOS();
+      return;
+    }
+
+    let html = '<div class="list">';
+    ordens.forEach(os => {
+      const osId = os.id || os.os_id || "?";
+      const status = (os.status || "").toLowerCase();
+      const badgeClass = status === "enviado" ? "enviado" : status === "recebido" ? "recebido" : status === "finalizado" ? "finalizado" : "";
+
+      html += `
+        <div class="osCard">
+          <div class="osTop">
+            <strong>${osId}</strong>
+            <span class="badge ${badgeClass}">${os.status || "?"}</span>
+          </div>
+          <p class="small muted" style="margin:0;">
+            <strong>Descrição:</strong> ${os.descricao || "-"}
+          </p>
+          ${os.executor_email ? `<p class="small muted" style="margin:4px 0 0;">
+            <strong>Executor:</strong> ${os.executor_email}
+          </p>` : ""}
+        </div>
+      `;
+    });
+    html += '</div>';
+    listaOS.innerHTML = html;
+  }
+
+  // ===== SESSÃO =====
+  function salvarSessao(usuario, papel) {
+    const expiracao = Date.now() + 24 * 60 * 60 * 1000; // 24h
+    const sessao = { usuario, papel, expiracao };
+    localStorage.setItem("gesser360_sessao", JSON.stringify(sessao));
+  }
+
+  function carregarSessao() {
+    try {
+      const raw = localStorage.getItem("gesser360_sessao");
+      if (!raw) return null;
+      const sessao = JSON.parse(raw);
+      if (!sessao || !sessao.expiracao) return null;
+      if (Date.now() > sessao.expiracao) {
+        localStorage.removeItem("gesser360_sessao");
+        return { expirada: true };
+      }
+      return sessao;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function limparSessao() {
+    localStorage.removeItem("gesser360_sessao");
+  }
+
+  // ===== LOGIN =====
+  btnLogin.addEventListener("click", async () => {
+    const email = (campoLoginEmail.value || "").trim().toLowerCase();
+
+    if (!email) {
+      setResultado("E-mail é obrigatório.", "err");
+      return;
+    }
+
+    setResultado("Conectando...", "info");
+
+    try {
+      const resp = await fetch(`${BASE_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+
+      const dados = await resp.json();
+
+      if (!resp.ok || dados.ok === false) {
+        setNaoLogadoUI("Erro no login: " + (dados.erro || resp.status), "err");
+        return;
+      }
+
+      usuarioLogado = dados.usuario;
+      papelUsuario = dados.usuario.papel;
+
+      salvarSessao(usuarioLogado, papelUsuario);
+      setResultado("Login realizado com sucesso!", "ok");
+      atualizarUICompleta();
+
+      // Auto-carregar OS após login
+      btnListarOs.click();
+    } catch (e) {
+      setNaoLogadoUI("Falha ao conectar com o backend: " + e.message, "err");
+    }
+  });
+
+  // ===== LOGOUT =====
+  btnLogout.addEventListener("click", () => {
+    usuarioLogado = null;
+    papelUsuario = null;
+    limparSessao();
+    setNaoLogadoUI("Logout realizado.", "ok");
+    campoLoginEmail.value = "";
+  });
+
+  // ===== CRIAR OS =====
+  btnCriarOs.addEventListener("click", async () => {
+    if (!usuarioLogado || papelUsuario !== "Solicitante") {
+      setResultado("Ação não permitida: faça login como Solicitante.", "err");
+      return;
+    }
+
+    const descricao = (campoCriarDescricao.value || "").trim();
+    const observacoes = (campoCriarObservacoes.value || "").trim();
+    const anexosTexto = (campoCriarAnexos.value || "").trim();
+
+    if (!descricao) {
+      setResultado("Descrição é obrigatória.", "err");
+      return;
+    }
+
+    let anexos = [];
+    if (anexosTexto) {
+      anexos = anexosTexto
+        .split(",")
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    if (anexos.length > 3) {
+      setResultado("Limite de anexos: 3.", "err");
+      return;
+    }
+
+    setResultado("Criando OS...", "info");
+    limparListaOS();
+
+    try {
+      const resp = await fetch(`${BASE_URL}/os`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: usuarioLogado.email,  // ✅ CORRIGIDO: Usar usuarioLogado.email
+          descricao: descricao,
+          observacoes: observacoes,
+          anexos: anexos
+        })
+      });
+
+      const dados = await resp.json();
+
+      if (!resp.ok || dados.ok === false) {
+        setResultado("Erro ao criar OS: " + (dados.erro || resp.status), "err");
+        return;
+      }
+
+      setResultado("OS criada com sucesso!\nID: " + (dados.os.id || "?"), "ok");
+
+      campoCriarDescricao.value = "";
+      campoCriarObservacoes.value = "";
+      campoCriarAnexos.value = "";
+
+      btnListarOs.click();
+    } catch (e) {
+      setResultado("Falha ao conectar com o backend ao criar OS: " + e.message, "err");
+    }
+  });
+
+  // ===== LISTAR OS =====
+  btnListarOs.addEventListener("click", async () => {
+    if (!usuarioLogado || !papelUsuario) {
+      setResultado("Ação não permitida: faça login.", "err");
+      return;
+    }
+
+    setResultado("Carregando OS...", "info");
+    limparListaOS();
+
+    try {
+      // ✅ CORRIGIDO: Passar usuario_id, empresa_id e papel corretamente
+      const url = `${BASE_URL}/os?usuario_id=${encodeURIComponent(usuarioLogado.id)}&empresa_id=${encodeURIComponent(usuarioLogado.empresa_id)}&papel=${encodeURIComponent(papelUsuario)}`;
+
+      const resp = await fetch(url, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" }
+      });
+
+      const dados = await resp.json();
+
+      if (!resp.ok || dados.ok === false) {
+        setResultado("Erro ao listar OS: " + (dados.erro || resp.status), "err");
+        return;
+      }
+
+      const lista = dados.ordens || [];
+
+      // ===== Popular select de OS para Executor =====
+      if (papelUsuario === "Executor") {
+        const selectFinalizarOs = document.getElementById("finalizar_os_id");
+        if (selectFinalizarOs) {
+          selectFinalizarOs.innerHTML = '<option value="">Selecione uma OS...</option>';
+          lista.forEach(os => {
+            // ✅ CORRIGIDO: Comparar com usuarioLogado.email
+            if (os.status === "Recebido" && os.executor_email === usuarioLogado.email) {
+              const option = document.createElement("option");
+              option.value = os.id;
+              option.textContent = os.id + " — " + os.status;
+              selectFinalizarOs.appendChild(option);
+            }
+          });
+        }
+      }
+
+      // ===== Popular select de OS para Administrador =====
+      if (papelUsuario === "Administrador") {
+        const selectValidarOs = document.getElementById("validar_os_id");
+        if (selectValidarOs) {
+          selectValidarOs.innerHTML = '<option value="">Selecione uma OS...</option>';
+          lista.forEach(os => {
+            if (os.status === "Enviado") {
+              const option = document.createElement("option");
+              option.value = os.id;
+              option.textContent = os.id + " — " + os.status;
+              selectValidarOs.appendChild(option);
+            }
+          });
+        }
+      }
+
+      renderListaOS(lista);
+      setResultado("OK — OS carregadas na tela.", "ok");
+    } catch (e) {
+      setResultado("Falha ao conectar com o backend ao listar OS: " + e.message, "err");
+    }
+  });
+
+  // ===== VALIDAR OS (Administrador) =====
+  btnValidarOs.addEventListener("click", async () => {
+    if (!usuarioLogado || papelUsuario !== "Administrador") {
+      setResultado("Ação não permitida: faça login como Administrador.", "err");
+      return;
+    }
+
+    const os_id = (campoValidarOsId.value || "").trim();
+    const executor_email = (campoValidarExecutorId.value || "").trim();
+
+    if (!os_id) {
+      setResultado("OS ID é obrigatório para validar.", "err");
+      return;
+    }
+    if (!executor_email) {
+      setResultado("E-mail do Executor é obrigatório para validar.", "err");
+      return;
+    }
+
+    setResultado("Validando OS...", "info");
+    limparListaOS();
+
+    try {
+      const resp = await fetch(`${BASE_URL}/os/validar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          admin_email: usuarioLogado.email,  // ✅ CORRIGIDO: Usar usuarioLogado.email
+          os_id: os_id,
+          executor_email: executor_email
+        })
+      });
+
+      const dados = await resp.json();
+
+      if (!resp.ok || dados.ok === false) {
+        setResultado("Erro ao validar OS: " + (dados.erro || resp.status), "err");
+        return;
+      }
+
+      setResultado(
+        "OS validada com sucesso\n" +
+        "ID: " + (dados.os.id || os_id) + "\n" +
+        "Status: " + (dados.os.status || "Recebido"),
+        "ok"
+      );
+
+      // Salvar executor_email na memória
+      try {
+        let emails = [];
+        try {
+          emails = JSON.parse(localStorage.getItem("gesser360_executor_emails") || "[]");
+        } catch (e) {
+          emails = [];
+        }
+        if (!Array.isArray(emails)) emails = [];
+
+        const email = executor_email.toLowerCase();
+        emails = emails.filter(e => String(e || "").toLowerCase() !== email);
+        emails.unshift(email);
+        emails = emails.slice(0, 10);
+
+        localStorage.setItem("gesser360_executor_emails", JSON.stringify(emails));
+      } catch (e) {
+        // Não quebra o fluxo
+      }
+
+      campoValidarOsId.value = "";
+      campoValidarExecutorId.value = "";
+
+      btnListarOs.click();
+    } catch (e) {
+      setResultado("Falha ao conectar com o backend ao validar OS: " + e.message, "err");
+    }
+  });
+
+  // ===== FINALIZAR OS (Executor) =====
+  btnFinalizarOs.addEventListener("click", async () => {
+    if (!usuarioLogado || papelUsuario !== "Executor") {
+      setResultado("Ação não permitida: faça login como Executor.", "err");
+      return;
+    }
+
+    const os_id = (campoFinalizarOsId.value || "").trim();
+    const observacoes = (campoFinalizarObservacoes.value || "").trim();
+    const anexosTexto = (campoFinalizarAnexos.value || "").trim();
+
+    if (!os_id) {
+      setResultado("OS ID é obrigatório para finalizar.", "err");
+      return;
+    }
+
+    let anexos = [];
+    if (anexosTexto) {
+      anexos = anexosTexto
+        .split(",")
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    if (anexos.length > 3) {
+      setResultado("Limite de anexos: 3.", "err");
+      return;
+    }
+
+    setResultado("Finalizando OS...", "info");
+    limparListaOS();
+
+    try {
+      const resp = await fetch(`${BASE_URL}/os/finalizar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: usuarioLogado.email,  // ✅ CORRIGIDO: Usar usuarioLogado.email
+          os_id: os_id,
+          observacoes_finais: observacoes,  // ✅ CORRIGIDO: Backend espera "observacoes_finais"
+          anexos: anexos
+        })
+      });
+
+      const dados = await resp.json();
+
+      if (!resp.ok || dados.ok === false) {
+        setResultado("Erro ao finalizar OS: " + (dados.erro || resp.status), "err");
+        return;
+      }
+
+      setResultado(
+        "OS finalizada com sucesso\n" +
+        "ID: " + (dados.os.id || os_id) + "\n" +
+        "Status: " + (dados.os.status || "Finalizado"),
+        "ok"
+      );
+
+      campoFinalizarOsId.value = "";
+      campoFinalizarObservacoes.value = "";
+      campoFinalizarAnexos.value = "";
+
+      btnListarOs.click();
+    } catch (e) {
+      setResultado("Falha ao conectar com o backend ao finalizar OS: " + e.message, "err");
+    }
+  });
+
+  // ===== AUTO-LOGIN =====
+  (function init() {
+    const sessao = carregarSessao();
+
+    if (sessao && sessao.expirada) {
+      setNaoLogadoUI("Sessão expirada. Faça login novamente.", "err");
+      return;
+    }
+
+    if (sessao && sessao.usuario && sessao.papel) {
+      usuarioLogado = sessao.usuario;
+      papelUsuario = sessao.papel;
+      setResultado("Sessão restaurada automaticamente.", "ok");
+      atualizarUICompleta();
+
+      if (typeof btnListarOs !== "undefined" && btnListarOs) {
+        btnListarOs.click();
+      }
+
+      return;
+    }
+
+    setNaoLogadoUI("Aguardando login...", "info");
+  })();
+</script>
+</body>
+</html>
